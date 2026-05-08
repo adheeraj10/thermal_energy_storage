@@ -1,0 +1,74 @@
+pdc_receiver_simulation/
+├── main.py                      # Entry point & orchestrator
+├── config/
+│   └── parameters.py            # (Your previously created file)
+├── models/
+│   ├── water_properties.py      # Cp(T), k(T) correlations
+│   ├── thermal_solver.py        # Energy equations (Eq. 1-9)
+│   ├── exergy_solver.py         # Exergy equations (Eq. 10-13)
+│   └── cost_solver.py           # Economic equations (Eq. 21-28)
+├── validation/
+│   ── compare.py               # Simulation vs Paper validation
+├── visualization/
+│   └── plotter.py               # Matplotlib figures matching paper
+└── requirements.txt             # Dependencies
+
+
+
+
+config/parameters.py (SOURCE OF TRUTH)
+       │
+       ▼
+main.py (imports config, orchestrates simulation)
+       │
+       ├──► models/thermal_solver.py
+       │    │   - Reads: I_b, T_r, T_a, T_i, T_o, m_dot, geo, opt
+       │    │   - Computes: Q_u, Q_D, Q_L, U_L, h, Nu, η_th
+       │    │   - Uses: WaterProperties.get_Cp(), get_k()
+       │    ▼
+       ├──► models/exergy_solver.py  
+       │    │   - Reads: Q_u, Q_D, T_i, T_o, T_a, m_dot, Cp
+       │    │   - Computes: E_u, E_D, η_Ex (using T in Kelvin)
+       │    ▼
+       ├──► models/cost_solver.py
+       │    │   - Reads: avg_Q_u, cost_params
+       │    │   - Computes: FAC, AMC, ASV, TAC, C/kWh, PBT
+       │    ▼
+       ├──► validation/compare.py
+       │    │   - Reads: results_dict, ValidationTargets
+       │    │   - Outputs: Comparison table with % errors
+       │    ▼
+       └──► visualization/plotter.py
+            │   - Reads: results_dict, time_steps
+            │   - Outputs: PNG files in outputs/figures/
+
+
+
+
+config/parameters.py (INPUT)
+         ↓
+   [Changed Parameter]
+         ↓
+         ├──► Geometry (A_c, A_r, D_h, etc.)
+         │        ↓
+         │   Affects: Q_D, Q_u, U_L, h, Nu calculations
+         │
+         ├──► Time-Series Data (T_r, T_i, T_o, I_b)
+         │        ↓
+         │   Affects: ALL results (direct inputs to equations)
+         │
+         ├──► Optical Params (η_opt, T_s)
+         │        ↓
+         │   Affects: Q_D, η_th, η_Ex
+         │
+         └──► Validation Targets
+                  ↓
+             Affects: Error calculations in validation
+
+         ↓
+models/thermal_solver.py
+models/exergy_solver.py
+         ↓
+outputs/figures/ (GRAPHS)
+outputs/tables/ (RESULTS)
+Console Output (VALIDATION)
